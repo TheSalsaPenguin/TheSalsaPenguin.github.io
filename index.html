@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Johan – Automatisering og fejlrettelser i Kolding</title>
+<meta name="description" content="Automatisering af gentaget regnearksarbejde, dataindsamling fra hjemmesider og fejlrettelser i C#- og Python-programmer. Faste priser fra 1.800 kr. Lokal udvikler i Kolding.">
+<meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --bg-alt: #efede6;
+    --surface: #ffffff;
+    --text: #17181c;
+    --muted: #5d5f66;
+    --line: #e3e0d8;
+    --accent: #1d5fd1;
+    --accent-hover: #164bab;
+    --accent-soft: #e6eefc;
+    --accent-text: #ffffff;
+    --good: #1f8a4c;
+    --good-soft: #e3f4ea;
+    --bad: #c2412d;
+    --bad-soft: #fbe9e5;
+    --shadow-sm: 0 1px 2px rgba(20, 22, 30, .06), 0 1px 1px rgba(20, 22, 30, .04);
+    --shadow-md: 0 4px 12px rgba(20, 22, 30, .07), 0 1px 3px rgba(20, 22, 30, .06);
+    --shadow-lg: 0 18px 40px -12px rgba(20, 22, 30, .18), 0 4px 12px rgba(20, 22, 30, .06);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121316;
+      --bg-alt: #17191d;
+      --surface: #1c1e23;
+      --text: #eeeff2;
+      --muted: #a2a5ad;
+      --line: #2c2f36;
+      --accent: #6ea2ff;
+      --accent-hover: #8fb7ff;
+      --accent-soft: #1b2740;
+      --accent-text: #0e1320;
+      --good: #5fd08f;
+      --good-soft: #15291e;
+      --bad: #ff8a73;
+      --bad-soft: #33201c;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, .35);
+      --shadow-lg: 0 18px 40px -12px rgba(0, 0, 0, .6);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16.5px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.022em; line-height: 1.15; margin: 0; }
+  p { text-wrap: pretty; }
+  a { color: var(--accent); }
+  a:hover { color: var(--accent-hover); }
+  :focus-visible { outline: 2.5px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  section[id], [id^="demo-"] { scroll-margin-top: 88px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .skip-link {
+    position: absolute; left: 16px; top: -48px; z-index: 100;
+    background: var(--accent); color: var(--accent-text); padding: 10px 16px; border-radius: 8px;
+    font-weight: 600; text-decoration: none; transition: top .15s ease;
+  }
+  .skip-link:focus-visible { top: 12px; color: var(--accent-text); }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Header */
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; min-width: 0; }
+  .brand:hover { color: var(--text); }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px; flex: none;
+    background: linear-gradient(135deg, var(--accent), #7b5cff); color: #fff;
+    display: grid; place-items: center; font-size: 15px; font-weight: 800;
+  }
+  .brand span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav { display: flex; align-items: center; gap: 28px; }
+  .nav a:not(.btn) { color: var(--muted); text-decoration: none; font-weight: 500; font-size: 15px; transition: color .15s ease; }
+  .nav a:not(.btn):hover { color: var(--text); }
+  @media (max-width: 760px) { .nav a:not(.btn) { display: none; } }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 15.5px;
+    text-decoration: none; border: 1px solid transparent; white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-text); box-shadow: 0 1px 2px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.15); }
+  .btn-primary:hover { background: var(--accent-hover); color: var(--accent-text); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--line); box-shadow: var(--shadow-sm); }
+  .btn-secondary:hover { color: var(--text); border-color: color-mix(in srgb, var(--text) 25%, var(--line)); transform: translateY(-1px); }
+  .btn-sm { padding: 8px 14px; font-size: 14.5px; }
+  .btn:active { transform: translateY(0); }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; padding: 72px 0 80px; isolation: isolate; }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(600px 300px at 85% 10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      radial-gradient(500px 260px at 10% 90%, color-mix(in srgb, #7b5cff 10%, transparent), transparent 70%);
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 70% 30%, #000 10%, transparent 65%);
+    -webkit-mask-image: radial-gradient(ellipse at 70% 30%, #000 10%, transparent 65%);
+  }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; } .hero { padding-top: 48px; } }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+    font-size: 13.5px; font-weight: 600; color: var(--muted); margin-bottom: 22px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+  .hero h1 { font-size: clamp(2.2rem, 5.2vw, 3.6rem); font-weight: 800; margin-bottom: 20px; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--accent), #7b5cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 1.15rem; color: var(--muted); max-width: 560px; margin: 0 0 30px; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .trust { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 28px; padding: 0; list-style: none; color: var(--muted); font-size: 14.5px; }
+  .trust li { display: flex; align-items: center; gap: 8px; }
+  .trust svg { color: var(--good); flex: none; }
+
+  /* Hero visual */
+  .visual { position: relative; }
+  .window {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .window-bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--bg-alt); }
+  .window-bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+  .window-bar span { margin-left: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .files { padding: 16px; display: grid; gap: 8px; }
+  .file { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; background: var(--bad-soft); font-size: 13.5px; min-width: 0; }
+  .file code { font-family: ui-monospace, "SF Mono", Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .file small { margin-left: auto; color: var(--bad); font-weight: 600; white-space: nowrap; }
+  .arrow { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 4px 0 12px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .report { margin: 0 16px 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .report table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .report th { text-align: left; background: var(--accent); color: var(--accent-text); padding: 8px 12px; font-weight: 600; }
+  .report td { padding: 7px 12px; border-top: 1px solid var(--line); }
+  .report td:last-child, .report th:last-child { text-align: right; }
+  .report .bar { display: inline-block; height: 6px; border-radius: 3px; background: var(--accent); opacity: .75; vertical-align: middle; margin-right: 8px; }
+  .float-badge {
+    position: absolute; right: -14px; top: -22px; display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    box-shadow: var(--shadow-lg); font-size: 14px; font-weight: 600;
+  }
+  .float-badge .ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--good-soft); color: var(--good); }
+  .float-badge small { display: block; color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  @media (max-width: 520px) { .float-badge { position: static; width: fit-content; margin: 14px 0 0 auto; } .file small { display: none; } .site-header .btn-sm { padding: 7px 12px; font-size: 14px; } }
+
+  /* Stats strip */
+  .stats { border-block: 1px solid var(--line); background: var(--surface); }
+  .stats .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 26px 20px; text-align: center; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat strong { display: block; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  @media (max-width: 700px) {
+    .stats .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  }
+
+  /* Sections */
+  section.block { padding: 88px 0; }
+  section.alt { background: var(--bg-alt); border-block: 1px solid var(--line); }
+  .section-head { max-width: 640px; margin-bottom: 44px; }
+  .kicker { display: block; color: var(--accent); font-weight: 700; font-size: 13.5px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  .section-head h2 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); font-weight: 800; margin-bottom: 12px; }
+  .section-head p { color: var(--muted); font-size: 1.08rem; margin: 0; }
+
+  .grid-3 { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 900px) { .grid-3 { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Pricing cards */
+  .card {
+    position: relative; display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 28px; box-shadow: var(--shadow-sm);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .card.featured { border: 1.5px solid var(--accent); box-shadow: var(--shadow-md); }
+  .badge {
+    position: absolute; top: -12px; left: 28px; background: var(--accent); color: var(--accent-text);
+    font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  }
+  .icon { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 18px; }
+  .card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+  .card .desc { color: var(--muted); margin: 0 0 18px; font-size: 15.5px; }
+  .price { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .price strong { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; }
+  .price span { color: var(--muted); font-size: 14.5px; }
+  .checks { list-style: none; padding: 18px 0 0; margin: 18px 0 24px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+  .checks li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+  .checks svg { flex: none; margin-top: 3px; color: var(--good); }
+  .card .btn { margin-top: auto; }
+
+  /* Steps */
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; counter-reset: step; }
+  @media (max-width: 900px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+  .steps li { position: relative; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+  .steps li::before {
+    counter-increment: step; content: counter(step);
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-text); font-weight: 700; margin-bottom: 14px;
+  }
+  .steps h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .steps p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* Demos */
+  .demo { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); transition: transform .2s ease, box-shadow .2s ease; }
+  .demo:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .demo-body { padding: 24px; display: flex; flex-direction: column; flex: 1; }
+  .tag { align-self: flex-start; font-size: 12.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
+  .demo h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  .demo p { color: var(--muted); margin: 0 0 18px; font-size: 15px; }
+  .demo-link { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-top: 1px solid var(--line); font-weight: 600; text-decoration: none; transition: background-color .15s ease; }
+  .demo-link:hover { background: var(--accent-soft); }
+
+  .demo p strong { color: var(--text); font-weight: 600; }
+  .outcome { display: flex; gap: 12px; align-items: flex-start; margin: auto 24px 20px; padding: 14px 16px; border-radius: 10px; background: var(--good-soft); font-size: 15px; line-height: 1.5; }
+  .outcome svg { flex: none; margin-top: 2px; color: var(--good); }
+  .outcome strong { display: block; color: var(--good); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+
+  /* Testimonial */
+  .quote-card { max-width: 760px; margin: 0 auto; text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 40px 32px; }
+  .quote-card blockquote { margin: 0 0 16px; font-size: 1.25rem; font-weight: 500; line-height: 1.5; }
+  .quote-card p { margin: 0; color: var(--muted); }
+
+  /* CTA */
+  .cta {
+    position: relative; overflow: hidden; border-radius: 22px; padding: 56px 48px; color: #fff;
+    background: linear-gradient(135deg, #143f8f 0%, #1d5fd1 55%, #6b4ef0 100%);
+    box-shadow: var(--shadow-lg);
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center;
+  }
+  .cta::after { content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .cta h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 800; margin-bottom: 12px; }
+  .cta p { margin: 0; opacity: .88; font-size: 1.08rem; }
+  .cta-actions { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; position: relative; z-index: 1; min-width: 0; }
+  .cta .btn-light { background: #fff; color: #143f8f; }
+  .cta .btn-light:hover { background: #eef3ff; color: #143f8f; transform: translateY(-1px); }
+  .cta .contact-line { font-size: 14.5px; opacity: .9; overflow-wrap: anywhere; }
+  .cta .contact-line a { color: #fff; }
+  .cta :focus-visible { outline-color: #fff; }
+  @media (max-width: 760px) { .cta { grid-template-columns: 1fr; padding: 40px 24px; } }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 14.5px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Spring til indhold</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Johan, til toppen af siden">
+      <span class="brand-mark" aria-hidden="true">J</span>
+      <span>Johan · Automatisering</span>
+    </a>
+    <nav class="nav" aria-label="Hovedmenu">
+      <a href="#services">Ydelser</a>
+      <a href="#how">Sådan foregår det</a>
+      <a href="#demos">Eksempler</a>
+      <a class="btn btn-primary btn-sm" href="mailto:johanasgerpryds@gmail.com?subject=Foresp%C3%B8rgsel%20om%20opgave">Få et fast tilbud</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Har plads til 4 nye opgaver i december</span>
+      <h1>Slip for det samme regnearksarbejde <em>hver eneste uge</em>.</h1>
+      <p class="lead">Jeg hedder Johan og er udvikler i Kolding. Jeg laver små programmer, der overtager det kedelige, gentagne arbejde: samler regneark, henter data fra hjemmesider og retter fejl i jeres software. Fast pris, klar på få dage, og du betaler først resten, når det virker på dine egne filer.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="mailto:johanasgerpryds@gmail.com?subject=Foresp%C3%B8rgsel%20om%20opgave">
+          Få et fast tilbud
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-secondary" href="#demos">Se eksempler</a>
+      </div>
+      <ul class="trust">
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Faste priser fra 1.800&nbsp;kr.</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Svar inden for 1 dag</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Lokal i Kolding</li>
+      </ul>
+    </div>
+
+    <div class="visual" role="img" aria-label="Eksempel: rodede salgsfiler samlet til én overskuelig rapport">
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i><span>Ugentlig salgsrapport</span></div>
+        <div class="files">
+          <div class="file"><code translate="no">kasse_butik_nord.csv</code><small>Andre kolonner</small></div>
+          <div class="file"><code translate="no">webshop_eksport.csv</code><small>Blandede datoer</small></div>
+          <div class="file"><code translate="no">personale_regneark.xlsx</code><small>Dubletter</small></div>
+        </div>
+        <div class="arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          Ét klik, cirka 2 sekunder
+        </div>
+        <div class="report">
+          <table>
+            <thead><tr><th>Vare</th><th>Omsætning</th></tr></thead>
+            <tbody class="num">
+              <tr><td><span class="bar" style="width:60px"></span>Kaffekværn</td><td>50.344&nbsp;kr.</td></tr>
+              <tr><td><span class="bar" style="width:35px"></span>Mælkeskummer</td><td>28.967&nbsp;kr.</td></tr>
+              <tr><td><span class="bar" style="width:18px"></span>Kaffebønner</td><td>14.931&nbsp;kr.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="float-badge">
+        <span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span>2 timer sparet<small>hver eneste uge</small></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stats" aria-label="Kort fortalt">
+  <div class="wrap num">
+    <div class="stat"><strong>1.800&nbsp;kr.</strong><span>Fast pris fra</span></div>
+    <div class="stat"><strong>2–5 dage</strong><span>Typisk leveringstid</span></div>
+    <div class="stat"><strong>Halvdelen</strong><span>betales først, når det virker</span></div>
+    <div class="stat"><strong>1 runde</strong><span>rettelser er inkluderet</span></div>
+  </div>
+</div>
+
+<section class="block" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Ydelser</span>
+      <h2>Tre opgaver til fast pris</h2>
+      <p>Ingen timepris og ingen overraskelser. Du kender prisen og leveringsdatoen, før jeg går i gang.</p>
+    </div>
+    <div class="grid-3">
+      <article class="card featured">
+        <span class="badge">Mest populær</span>
+        <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></div>
+        <h3>Automatisk Excel-rapport</h3>
+        <p class="desc">Dine faste udtræk fra kasse, webshop eller regnskabsprogram samlet i én færdig rapport, uden at nogen skal kopiere tal i hånden.</p>
+        <div class="price num"><strong>1.800&nbsp;kr.</strong><span>· 2–3 dage</span></div>
+        <ul class="checks">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Samler filer fra flere systemer</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Færdig rapport med overblik og grafer</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Vejledning og 1 runde rettelser</li>
+        </ul>
+        <a class="btn btn-primary" href="#demo-1">Se et eksempel</a>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3>Data hentet fra hjemmesider</h3>
+        <p class="desc">Konkurrenters priser, boligannoncer eller firmalister hentet automatisk ind i et regneark, så du slipper for at tjekke dem selv.</p>
+        <div class="price num"><strong>2.200&nbsp;kr.</strong><span>· 3–4 dage</span></div>
+        <ul class="checks">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Offentlige data fra 1 hjemmeside</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Leveres i Excel eller Google Sheets</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Du kan selv hente nye tal når som helst</li>
+        </ul>
+        <a class="btn btn-secondary" href="#demo-2">Se et eksempel</a>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
+        <h3>Fejl rettet i jeres program</h3>
+        <p class="desc">Regner jeres program forkert, går det ned, eller mangler det en lille funktion? Jeg finder fejlen, retter den og forklarer på almindeligt dansk, hvad der var galt.</p>
+        <div class="price num"><strong>2.500&nbsp;kr.</strong><span>· 2–5 dage</span></div>
+        <ul class="checks">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Op til 3 fejl eller 1 lille ny funktion</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Programmer i C#&nbsp;/&nbsp;.NET, Unity eller Python</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Skriftlig forklaring af alle ændringer</li>
+        </ul>
+        <a class="btn btn-secondary" href="#demo-3">Se et eksempel</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Sådan foregår det</span>
+      <h2>Fra første besked til færdig løsning på cirka en uge</h2>
+      <p>Du betaler først den sidste halvdel, når løsningen virker på dine egne filer.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Send et eksempel</h3><p>En eksempelfil, et link eller koden, og en kort beskrivelse af, hvad der tager for lang tid i dag.</p></li>
+      <li><h3>Få en fast pris</h3><p>Inden for 1 dag får du pris, leveringsdato og præcis, hvad der er med.</p></li>
+      <li><h3>Betal halvdelen</h3><p>Jeg bygger løsningen og tester den på dine rigtige data.</p></li>
+      <li><h3>Levering og gennemgang</h3><p>Jeg viser dig, hvordan den virker. Derefter betaler du resten.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="demos">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Eksempler</span>
+      <h2>Sådan kan det se ud</h2>
+      <p>Tre eksempler på typiske opgaver for mindre virksomheder. Koden ligger åbent på GitHub, så du kan se, at det virker.</p>
+    </div>
+    <div class="grid-3">
+      <article class="demo" id="demo-1">
+        <div class="demo-body">
+          <span class="tag">Automatisk Excel-rapport</span>
+          <h3>Ugentlig salgsrapport fra 5 forskellige filer</h3>
+          <p><strong>Problemet:</strong> En butik får salgstal fra 2 kasser, en webshop, en markedsbod og et regneark fra personalet. Filerne ser alle forskellige ud, så rapporten blev lavet i hånden hver uge.</p>
+        </div>
+        <div class="outcome">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+          <span><strong>Resultatet</strong>Ét klik samler det hele i én overskuelig Excel-rapport. Det, der tog 1–2 timer om ugen, tager nu 2 sekunder.</span>
+        </div>
+        <a class="demo-link" href="https://github.com/TheSalsaPenguin/Excel-Report">Se koden på GitHub <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="demo" id="demo-2">
+        <div class="demo-body">
+          <span class="tag">Data fra hjemmesider</span>
+          <h3>Overblik over en konkurrents priser</h3>
+          <p><strong>Problemet:</strong> En webshop vil holde øje med pris og lagerstatus på 1.000 varer hos en konkurrent. At tjekke dem i hånden tog en hel eftermiddag.</p>
+        </div>
+        <div class="outcome">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+          <span><strong>Resultatet</strong>Programmet henter alle 1.000 varer med pris, lager og kategori ind i Excel på få minutter. Klar til at sammenligne.</span>
+        </div>
+        <a class="demo-link" href="https://github.com/TheSalsaPenguin/Web-Scraper">Se koden på GitHub <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="demo" id="demo-3">
+        <div class="demo-body">
+          <span class="tag">Fejlrettelse · C#</span>
+          <h3>Faktureringsprogram, der regnede forkert</h3>
+          <p><strong>Problemet:</strong> Et lille firmas eget faktureringsprogram glemte den sidste varelinje, gav aldrig den aftalte rabat og gik ned, når filen kom fra regnskabsprogrammet.</p>
+        </div>
+        <div class="outcome">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+          <span><strong>Resultatet</strong>Alle 3 fejl er rettet og forklaret skriftligt. Fakturaerne regner nu rigtigt, og programmet går ikke længere ned.</span>
+        </div>
+        <a class="demo-link" href="https://github.com/TheSalsaPenguin/csharp-bugfix">Se koden på GitHub <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Udtalelser: slet denne linje og den afsluttende kommentarlinje nedenfor, når den første kundeudtalelse er klar.
+<section class="block alt" id="testimonials">
+  <div class="wrap">
+    <div class="quote-card">
+      <blockquote>„Kundens udtalelse her.“</blockquote>
+      <p>— Navn, Virksomhed</p>
+    </div>
+  </div>
+</section>
+-->
+
+<section class="block" id="contact">
+  <div class="wrap">
+    <div class="cta">
+      <div>
+        <h2>Har du en opgave, der æder en time hver uge?</h2>
+        <p>Send en kort beskrivelse og gerne en eksempelfil. Inden for 1 dag hører du, om det kan automatiseres, og hvad det koster.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-light" href="mailto:johanasgerpryds@gmail.com?subject=Foresp%C3%B8rgsel%20om%20opgave">Skriv og få et fast tilbud</a>
+        <span class="contact-line"><a href="mailto:johanasgerpryds@gmail.com" translate="no">johanasgerpryds@gmail.com</a> · <a href="tel:+4530253593">30&nbsp;25&nbsp;35&nbsp;93</a></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Johan · Kolding</span>
+    <a href="https://github.com/TheSalsaPenguin">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>
